@@ -18,6 +18,7 @@ final class HotblockModel: ObservableObject {
     @Published private(set) var installedBrowsers: [SupportedBrowser] = []
     @Published private(set) var browserPermissions: [SupportedBrowser: BrowserPermission] = [:]
     @Published private(set) var englishVoices: [SpeechVoiceOption] = SpeechService.englishVoices()
+    @Published private(set) var neuralVoiceStatus: NeuralVoiceStatus = .preparing
     @Published private(set) var notificationsAuthorized = false
     @Published private(set) var setupCompleted: Bool
     @Published var setupPresented = false
@@ -86,6 +87,11 @@ final class HotblockModel: ObservableObject {
     }
 
     func bootstrap() async {
+        SpeechService.shared.statusDidChange = { [weak self] status in
+            self?.neuralVoiceStatus = status
+        }
+        SpeechService.shared.prepare()
+
         installedBrowsers = BrowserAutomation.installedBrowsers()
         browserPermissions = Dictionary(uniqueKeysWithValues: installedBrowsers.map { ($0, .unknown) })
         setupPresented = !setupCompleted
@@ -206,6 +212,10 @@ final class HotblockModel: ObservableObject {
 
     func testVoice() {
         SpeechService.shared.preview(settings: settings)
+    }
+
+    func retryVoicePreparation() {
+        SpeechService.shared.prepare()
     }
 
     func voiceDisplayName(_ voice: SpeechVoiceOption) -> String {

@@ -78,6 +78,16 @@ websites you do not want, then press **Add**.
 During a strict session, blocked tabs are closed automatically. To stop the
 session, press **Stop** and correctly type the unlock words.
 
+## Private AI Voice
+
+Hotblock uses the open-source Kokoro neural speech model instead of the built-in
+macOS system voices. The model downloads automatically on first use and is then
+cached locally. Speech is generated on-device: no account, API key, subscription,
+or per-use payment is required.
+
+The first voice preview can take longer while the model downloads and prepares.
+Open **Settings → Focus Voice** to see its status or retry a failed download.
+
 ## Update Your Installation
 
 Run these commands inside the Hotblock project folder:

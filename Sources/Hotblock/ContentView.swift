@@ -445,7 +445,7 @@ private struct SettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Focus Voice")
                     .fontWeight(.medium)
-                Text("Choose between two more natural English voices.")
+                Text("Eve is a neural AI voice generated privately on this Mac with no account, API key, or subscription.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -468,6 +468,30 @@ private struct SettingsView: View {
                 .labelsHidden()
                 .pickerStyle(.radioGroup)
                 .disabled(model.isBlocking)
+
+                HStack(spacing: 8) {
+                    if case .preparing = model.neuralVoiceStatus {
+                        ProgressView()
+                            .controlSize(.small)
+                    } else {
+                        Image(systemName: model.neuralVoiceStatus.isReady
+                            ? "checkmark.circle.fill"
+                            : "exclamationmark.triangle.fill")
+                            .foregroundStyle(model.neuralVoiceStatus.isReady ? .green : .orange)
+                    }
+
+                    Text(model.neuralVoiceStatus.message)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    if case .failed = model.neuralVoiceStatus {
+                        Spacer()
+                        Button("Retry") {
+                            model.retryVoicePreparation()
+                        }
+                        .controlSize(.small)
+                    }
+                }
             }
 
             HotblockSliderCard(
@@ -618,9 +642,12 @@ private struct SetupAssistantView: View {
             }
         case 3:
             VStack(alignment: .leading, spacing: 10) {
-                Text("Voice")
+                Text("Local AI Voice")
                     .font(.headline)
-                Text("Choose the voice and volume later in Settings, then test it here.")
+                Text("Hotblock uses a realistic neural voice generated privately on this Mac. The free model downloads once, then works locally without an API key or subscription.")
+                Text(model.neuralVoiceStatus.message)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 Button("Test Voice") {
                     model.testVoice()
                 }

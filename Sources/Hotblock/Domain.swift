@@ -35,9 +35,31 @@ enum BrowserPermission: String, Codable, Sendable {
 }
 
 struct HotblockSettings: Codable, Equatable {
-    var voiceName = "Samantha"
-    var voiceIdentifier: String?
+    var voiceName = "Eve"
+    var voiceIdentifier: String? = "af_heart"
     var volume = 80
+}
+
+enum NeuralVoiceStatus: Equatable, Sendable {
+    case preparing
+    case ready
+    case failed(String)
+
+    var message: String {
+        switch self {
+        case .preparing:
+            "Preparing the local AI voice for first use…"
+        case .ready:
+            "AI voice ready · runs privately on this Mac"
+        case .failed(let reason):
+            "AI voice unavailable: \(reason)"
+        }
+    }
+
+    var isReady: Bool {
+        if case .ready = self { return true }
+        return false
+    }
 }
 
 struct SpeechVoiceOption: Identifiable, Equatable, Sendable {

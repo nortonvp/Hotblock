@@ -18,7 +18,7 @@ final class HotblockModel: ObservableObject {
     @Published private(set) var installedBrowsers: [SupportedBrowser] = []
     @Published private(set) var browserPermissions: [SupportedBrowser: BrowserPermission] = [:]
     @Published private(set) var englishVoices: [SpeechVoiceOption] = SpeechService.englishVoices()
-    @Published private(set) var neuralVoiceStatus: NeuralVoiceStatus = .preparing
+    @Published private(set) var neuralVoiceStatus: NeuralVoiceStatus = .ready
     @Published private(set) var notificationsAuthorized = false
     @Published private(set) var setupCompleted: Bool
     @Published var setupPresented = false
@@ -346,13 +346,12 @@ final class HotblockModel: ObservableObject {
         }
 
         let warningLevel = state.warningLevel
-        let message = Self.warningMessage(level: warningLevel, website: website)
         state.warningLevel = min(state.warningLevel + 1, 4)
         state.lastBlockedAttempt = now
         history.insert(HistoryEntry(timestamp: now, website: website), at: 0)
         syncAndPersist()
 
-        SpeechService.shared.speakWarning(message, level: warningLevel, settings: settings)
+        SpeechService.shared.speakWarning(level: warningLevel, settings: settings)
     }
 
     private func notifyRepeatedly(key: String, title: String, body: String) {
@@ -459,21 +458,4 @@ final class HotblockModel: ObservableObject {
         return (0..<count).map { _ in pool.randomElement() ?? "focus" }
     }
 
-    nonisolated private static func warningMessage(level: Int, website: String) -> String {
-        let spokenWebsite = website
-            .replacingOccurrences(of: ".", with: " dot ")
-            .replacingOccurrences(of: "-", with: " ")
-        switch level {
-        case 0:
-            return "No. Not \(spokenWebsite) right now."
-        case 1:
-            return "Seriously? You opened \(spokenWebsite) again. Close it and get back to work."
-        case 2:
-            return "Come on. You asked me to stop you. Leave \(spokenWebsite) alone."
-        case 3:
-            return "We're doing this again? Close the tab, take a breath, and finish the task."
-        default:
-            return "Enough. Stop negotiating with yourself and get back to work."
-        }
-    }
 }

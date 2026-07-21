@@ -48,9 +48,9 @@ enum NeuralVoiceStatus: Equatable, Sendable {
     var message: String {
         switch self {
         case .preparing:
-            "Preparing the local AI voice for first use…"
+            "Preparing the included AI voice…"
         case .ready:
-            "AI voice ready · runs privately on this Mac"
+            "AI voice ready · included and plays instantly"
         case .failed(let reason):
             "AI voice unavailable: \(reason)"
         }

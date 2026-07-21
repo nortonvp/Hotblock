@@ -57,12 +57,22 @@ struct ContentView: View {
                         }
                     }
                 } label: {
-                    Image(systemName: "square.grid.2x2")
-                        .frame(width: 16, height: 16)
-                        .padding(.horizontal, 8)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(.white.opacity(0.20))
+
+                        RoundedRectangle(cornerRadius: 6)
+                            .stroke(.white.opacity(0.10), lineWidth: 0.5)
+
+                        Image(systemName: "square.grid.2x2")
+                    }
+                    .frame(width: 40, height: 20)
+                    .contentShape(RoundedRectangle(cornerRadius: 6))
                 }
                 .menuIndicator(.hidden)
-                .controlSize(.regular)
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .frame(width: 40)
                 .help("Presets: add a built-in group of websites")
             }
 
@@ -445,7 +455,7 @@ private struct SettingsView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Focus Voice")
                     .fontWeight(.medium)
-                Text("Eve is a neural AI voice generated privately on this Mac with no account, API key, or subscription.")
+                Text("Eve is a realistic neural AI voice included with Hotblock. It plays instantly with no account, API key, subscription, or download.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -644,7 +654,7 @@ private struct SetupAssistantView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Local AI Voice")
                     .font(.headline)
-                Text("Hotblock uses a realistic neural voice generated privately on this Mac. The free model downloads once, then works locally without an API key or subscription.")
+                Text("Hotblock includes a realistic neural AI voice that plays instantly on this Mac without a download, API key, or subscription.")
                 Text(model.neuralVoiceStatus.message)
                     .font(.caption)
                     .foregroundStyle(.secondary)

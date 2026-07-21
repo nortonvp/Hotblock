@@ -1,15 +1,6 @@
 {
-  "originHash" : "24c6b1cc61bcf1427ebc8bb4f02df7c2bd9c7050b1758ebb4b83aa881dd8f067",
+  "originHash" : "aec4b886ee88945d7e7e673bd241ad48433884c70cd11388e6113f1150b1ce6a",
   "pins" : [
-    {
-      "identity" : "fluidaudio",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/FluidInference/FluidAudio.git",
-      "state" : {
-        "revision" : "19600a485baa4998812e4654b70d2bab8f2c9949",
-        "version" : "0.15.5"
-      }
-    },
     {
       "identity" : "swiftui-sliders",
       "kind" : "remoteSourceControl",

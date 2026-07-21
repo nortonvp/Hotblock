@@ -312,6 +312,19 @@ enum NotificationService {
     }
 }
 
+enum AdministratorRecovery {
+    nonisolated static func request() -> Bool {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+        process.arguments = ["-e", "do shell script \"true\" with administrator privileges"]
+        process.standardOutput = Pipe()
+        process.standardError = Pipe()
+        guard (try? process.run()) != nil else { return false }
+        process.waitUntilExit()
+        return process.terminationStatus == 0
+    }
+}
+
 struct BackgroundProtection: Sendable {
     private let label = "com.nortonvp.hotblock.keepalive"
     private let fileName = "com.nortonvp.hotblock.keepalive.plist"

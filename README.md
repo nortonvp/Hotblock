@@ -80,13 +80,12 @@ session, press **Stop** and correctly type the unlock words.
 
 ## Private AI Voice
 
-Hotblock uses the open-source Kokoro neural speech model instead of the built-in
-macOS system voices. The model downloads automatically on first use and is then
-cached locally. Speech is generated on-device: no account, API key, subscription,
-or per-use payment is required.
+Hotblock uses realistic voice clips generated with the open-source Kokoro neural
+speech model instead of the built-in macOS system voices. The clips are included
+in the app and preloaded, so warnings start immediately. No account, API key,
+subscription, model download, or per-use payment is required.
 
-The first voice preview can take longer while the model downloads and prepares.
-Open **Settings → Focus Voice** to see its status or retry a failed download.
+Open **Settings → Focus Voice** to preview Eve and adjust the volume.
 
 ## Update Your Installation
 

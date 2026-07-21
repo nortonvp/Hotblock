@@ -1,6 +1,5 @@
 import AppKit
 import AVFAudio
-import FluidAudio
 import Foundation
 import UserNotifications
 
@@ -149,23 +148,41 @@ final class SpeechService {
         SpeechVoiceOption(id: "af_heart", name: "Eve", languageCode: "en-US"),
     ]
 
-    #if arch(x86_64)
-    private let manager = KokoroAneManager(computeUnits: .cpuAndGpu)
-    #else
-    private let manager = KokoroAneManager()
-    #endif
+    private static let clipNames = [
+        "voice-preview",
+        "voice-warning-0",
+        "voice-warning-1",
+        "voice-warning-2",
+        "voice-warning-3",
+        "voice-warning-4",
+    ]
 
-    private var initializationTask: Task<Void, Never>?
-    private var generationTask: Task<Void, Never>?
-    private var player: AVAudioPlayer?
-    private var requestID = UUID()
+    private var players: [String: AVAudioPlayer] = [:]
+    private var activePlayer: AVAudioPlayer?
 
-    private(set) var status: NeuralVoiceStatus = .preparing
+    private(set) var status: NeuralVoiceStatus
     var statusDidChange: ((NeuralVoiceStatus) -> Void)? {
         didSet { statusDidChange?(status) }
     }
 
-    private init() {}
+    private init() {
+        var loadedPlayers: [String: AVAudioPlayer] = [:]
+
+        for clipName in Self.clipNames {
+            guard let url = Self.resourceURL(for: clipName),
+                  let player = try? AVAudioPlayer(contentsOf: url)
+            else {
+                continue
+            }
+            player.prepareToPlay()
+            loadedPlayers[clipName] = player
+        }
+
+        players = loadedPlayers
+        status = loadedPlayers.count == Self.clipNames.count
+            ? .ready
+            : .failed("bundled voice clips are missing")
+    }
 
     nonisolated static func englishVoices() -> [SpeechVoiceOption] {
         voices
@@ -191,102 +208,36 @@ final class SpeechService {
         return options.first
     }
 
-    private enum SpeechStyle {
-        case preview
-        case warning(level: Int)
-    }
-
-    private static func speed(for style: SpeechStyle) -> Float {
-        switch style {
-        case .preview:
-            return 0.97
-        case .warning(let level):
-            let clampedLevel = min(max(level, 0), 4)
-            return max(0.88, 0.96 - (Float(clampedLevel) * 0.02))
-        }
-    }
-
     func prepare() {
-        guard initializationTask == nil, !status.isReady else { return }
-        updateStatus(.preparing)
-
-        initializationTask = Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await manager.initialize(preloadVoices: Set(Self.voices.map(\.id)))
-                guard !Task.isCancelled else { return }
-                updateStatus(.ready)
-            } catch {
-                guard !Task.isCancelled else { return }
-                NSLog("Hotblock could not prepare Kokoro TTS: %@", error.localizedDescription)
-                initializationTask = nil
-                updateStatus(.failed("download failed — check your connection and try again"))
-            }
-        }
+        statusDidChange?(status)
     }
 
     func preview(settings: HotblockSettings) {
-        speak(
-            "Right. You wanted focus. So let's get back to the thing that matters.",
-            settings: settings,
-            style: .preview
-        )
+        play("voice-preview", settings: settings)
     }
 
-    func speakWarning(_ message: String, level: Int, settings: HotblockSettings) {
-        speak(message, settings: settings, style: .warning(level: level))
+    func speakWarning(level: Int, settings: HotblockSettings) {
+        let clampedLevel = min(max(level, 0), 4)
+        play("voice-warning-\(clampedLevel)", settings: settings)
     }
 
-    private func speak(_ message: String, settings: HotblockSettings, style: SpeechStyle) {
-        let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-
-        generationTask?.cancel()
-        player?.stop()
-
-        let currentRequest = UUID()
-        requestID = currentRequest
-        let voiceID = Self.resolvedVoiceOption(for: settings, in: Self.voices)?.id ?? "af_heart"
-        let volume = Float(min(max(settings.volume, 0), 100)) / 100
-        let speed = Self.speed(for: style)
-
-        generationTask = Task { [weak self] in
-            guard let self else { return }
-            prepare()
-            await initializationTask?.value
-            guard status.isReady, !Task.isCancelled, requestID == currentRequest else { return }
-
-            do {
-                let audio = try await manager.synthesize(text: trimmed, voice: voiceID, speed: speed)
-                try Task.checkCancellation()
-                guard requestID == currentRequest else { return }
-
-                let audioPlayer = try AVAudioPlayer(data: audio)
-                audioPlayer.volume = volume
-                audioPlayer.prepareToPlay()
-                player = audioPlayer
-                audioPlayer.play()
-            } catch is CancellationError {
-                return
-            } catch {
-                NSLog("Hotblock could not synthesize speech: %@", error.localizedDescription)
-                initializationTask = nil
-                updateStatus(.failed("voice generation failed — press Retry"))
-            }
-        }
+    private func play(_ clipName: String, settings: HotblockSettings) {
+        guard let player = players[clipName] else { return }
+        activePlayer?.stop()
+        player.currentTime = 0
+        player.volume = Float(min(max(settings.volume, 0), 100)) / 100
+        activePlayer = player
+        player.play()
     }
 
     func stop() {
-        requestID = UUID()
-        generationTask?.cancel()
-        generationTask = nil
-        player?.stop()
-        player = nil
+        activePlayer?.stop()
+        activePlayer = nil
     }
 
-    private func updateStatus(_ newStatus: NeuralVoiceStatus) {
-        status = newStatus
-        statusDidChange?(newStatus)
+    private nonisolated static func resourceURL(for clipName: String) -> URL? {
+        Bundle.main.url(forResource: clipName, withExtension: "wav", subdirectory: "Voice")
+            ?? Bundle.module.url(forResource: clipName, withExtension: "wav", subdirectory: "Voice")
     }
 }
 

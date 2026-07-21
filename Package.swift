@@ -8,10 +8,6 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            url: "https://github.com/FluidInference/FluidAudio.git",
-            exact: "0.15.5"
-        ),
-        .package(
             url: "https://github.com/spacenation/swiftui-sliders.git",
             revision: "0e7b1b664f4ec2de0e2cb530d3601f19dd6dd688"
         ),
@@ -20,8 +16,10 @@ let package = Package(
         .executableTarget(
             name: "Hotblock",
             dependencies: [
-                .product(name: "FluidAudio", package: "FluidAudio"),
                 .product(name: "Sliders", package: "swiftui-sliders"),
+            ],
+            resources: [
+                .copy("Resources/Voice"),
             ]
         ),
     ]
